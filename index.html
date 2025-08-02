@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Premium Crash Predictor</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* এখানে সম্পূর্ণ কাস্টম CSS দেয়া আছে। ডিজাইন ঠিক রাখতে কিছুই পরিবর্তন করবেন না! */
+    :root {
+      --primary: #FFD700;
+      --secondary: #6a5acd;
+      --dark: #00021c;
+      --darker: #000012;
+      --light: #ffffff;
+      --danger: #ff3860;
+      --success: #11c951;
+    }
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+      color: var(--light);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .main-app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+      padding-bottom: 20px;
+    }
+    header {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(5px);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 10;
+      border-bottom: 1px solid var(--primary);
+    }
+    header img {
+      width: 24px;
+      height: 24px;
+      margin-right: 10px;
+    }
+    header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--primary);
+      margin: 0;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+    }
+    .live-proof-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, var(--success) 0 60%, var(--primary) 100%);
+      color: #212e1a;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 7px 15px;
+      border-radius: 5px;
+      width: 95%;
+      max-width: 360px;
+      margin: 19px auto 7px auto;
+      box-shadow: 0 2px 18px rgba(17, 201, 81, 0.20);
+      border: 1px solid rgba(17, 201, 81, 0.15);
+      overflow: hidden;
+      position: relative;
+      z-index: 12;
+    }
+    .live-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--light);
+      border: 2px solid var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(17,201,81,0.14);
+    }
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--success);
+      border-radius: 50%;
+      margin-left: 5px;
+      box-shadow: 0 0 8px var(--success);
+      display: inline-block;
+      vertical-align: middle;
+      animation: liveDotPulse 1s infinite alternate;
+      border: 2px solid #fff;
+    }
+    @keyframes liveDotPulse {
+      0% { box-shadow: 0 0 2px var(--success); }
+      100% { box-shadow: 0 0 10px 5px var(--success); }
+    }
+    .proof-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      min-width: 0;
+      white-space: nowrap;
+    }
+    .proof-animation {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 500;
+      animation: proofSlide 15s linear infinite;
+      will-change: transform;
+    }
+    @keyframes proofSlide {
+      0% { transform: translateX(94%);}
+      100% { transform: translateX(-100%);}
+    }
+    .proof-signal {
+      background: rgba(255,255,255,0.82);
+      color: var(--success);
+      border-radius: 3px;
+      font-size: 13px;
+      margin: 0 13px;
+      padding: 2px 10px 2px 8px;
+      font-family: monospace;
+      font-weight: 600;
+      display: inline-block;
+      box-shadow: 0 1px 5px rgba(17,201,81,0.10);
+      letter-spacing: 0.02em;
+      border: 1px solid #ddfae2;
+    }
+    .proof-user {
+      color: #085e11;
+      font-weight: 700;
+      margin-right: 9px;
+      padding-left: 8px;
+      font-size: 14px;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(255,255,255,0.10);
+    }
+    .proof-time {
+      color: #23521a;
+      margin-left: 9px;
+      font-size: 12px;
+      opacity: 0.7;
+      font-weight: 400;
+      font-style: italic;
+    }
+    .rocket-container {
+      position: relative;
+      width: 90%;
+      max-width: 300px;
+      margin: 15px 0;
+      perspective: 1000px;
+    }
+    .rocket-image {
+      width: 100%;
+      border-radius: 8px;
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      filter: hue-rotate(0deg);
+    }
+    .rocket-image:hover {
+      transform: rotateY(10deg) rotateX(5deg);
+    }
+    .multiplier-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .multiplier-ring {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 5px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.3);
+    }
+    .multiplier-ring::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(
+        transparent 0%,
+        rgba(255, 215, 0, 0.3) 30%,
+        transparent 70%
+      );
+      animation: rotate 4s linear infinite;
+      z-index: -1;
+    }
+    @keyframes rotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .multiplier {
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--primary);
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.7);
+      transition: all 0.3s ease;
+    }
+    .signal-status {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 5px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .btn-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 15px 0;
+      gap: 10px;
+    }
+    .btn {
+      background: linear-gradient(135deg, var(--primary) 0%, #e6c200 100%);
+      color: #111;
+      padding: 12px 30px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+      min-width: 140px;
+    }
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--secondary) 0%, #5a4acd 100%);
+      box-shadow: 0 4px 12px rgba(106, 90, 205, 0.4);
+      color: white;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, var(--danger) 0%, #e83058 100%);
+      box-shadow: 0 4px 12px rgba(255, 56, 96, 0.4);
+      color: white;
+    }
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(255, 215, 0, 0.6);
+    }
+    .btn-secondary:hover {
+      box-shadow: 0 6px 16px rgba(106, 90, 205, 0.6);
+    }
+    .btn-danger:hover {
+      box-shadow: 0 6px 16px rgba(255, 56, 96, 0.6);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      background: #555;
+      color: #888;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    .history-container {
+      width: 90%;
+      max-width: 350px;
+      margin: 15px 0;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 215, 0, 0.2);
+    }
+    .history-title {
+      font-size: 14px;
+      color: var(--primary);
+      margin-bottom: 8px;
+      text-align: center;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .history-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .history-item {
+      background: rgba(255, 215, 0, 0.1);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: var(--primary);
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .copy-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 13px;
+      margin-left: 2px;
+      padding: 0 2px;
+    }
+    .copy-btn:active {
+      color: var(--success);
+    }
+    .loading-animation {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 215, 0, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--primary);
+      animation: spin 1s ease-in-out infinite;
+      margin-left: 8px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .signal-counter {
+      background: rgba(106, 90, 205, 0.2);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      color: var(--secondary);
+    }
+    .premium-alert {
+      background: rgba(255, 215, 0, 0.1);
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+      padding: 12px;
+      margin: 12px 0;
+      text-align: center;
+      max-width: 350px;
+      width: 90%;
+      animation: pulse 2s infinite;
+      font-size: 14px;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4); }
+      70% { box-shadow: 0 0 0 8px rgba(255, 215, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+    }
+    @keyframes crash {
+      0% { transform: translateY(0) scale(1); opacity: 1; filter: hue-rotate(0deg); }
+      50% { transform: translateY(-15px) scale(1.1); opacity: 0.9; filter: hue-rotate(90deg); }
+      100% { transform: translateY(80px) scale(0.5); opacity: 0; filter: hue-rotate(180deg); }
+    }
+    .crash-animation {
+      animation: crash 0.7s ease-out forwards;
+    }
+    .access-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: rgba(10, 15, 40, 0.9);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      border-radius: 12px;
+      padding: 25px;
+      width: 90%;
+      max-width: 400px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    }
+    .modal-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .modal-header img {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 3px solid var(--primary);
+      margin-bottom: 12px;
+    }
+    .modal-header h2 {
+      color: var(--primary);
+      font-size: 20px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .modal-header p {
+      color: #ccc;
+      font-size: 13px;
+    }
+    .access-input {
+      width: 100%;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+      color: var(--primary);
+      font-size: 15px;
+      text-align: center;
+      margin-bottom: 12px;
+      outline: none;
+      transition: all 0.3s;
+    }
+    .access-input:focus {
+      box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.3);
+    }
+    .social-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .social-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+    .telegram-btn {
+      background: #0088cc;
+      color: white;
+    }
+    .telegram-btn:hover {
+      background: #0077b3;
+    }
+    .whatsapp-btn {
+      background: #25D366;
+      color: white;
+    }
+    .whatsapp-btn:hover {
+      background: #1da851;
+    }
+    .shake {
+      animation: shake 0.4s;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+      20%, 40%, 60%, 80% { transform: translateX(4px); }
+    }
+    .error-message {
+      color: var(--danger);
+      text-align: center;
+      margin-top: 8px;
+      font-size: 13px;
+      height: 18px;
+    }
+    @media (max-width: 400px) {
+      .multiplier-ring {
+        width: 120px;
+        height: 120px;
+      }
+      .multiplier {
+        font-size: 20px;
+      }
+      .btn {
+        font-size: 13px;
+        padding: 9px 18px;
+        min-width: 105px;
+      }
+      .history-item {
+        font-size: 11px;
+        padding: 3px 5px;
+      }
+      .modal-content {
+        padding: 16px;
+      }
+      .modal-header img {
+        width: 46px;
+        height: 46px;
+      }
+      .modal-header h2 {
+        font-size: 17px;
+      }
+      .live-proof-bar {
+        max-width: 99vw;
+        font-size: 12px;
+        padding: 5px 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========= বাংলা কমেন্ট: এখানে একটা জাভাস্ক্রিপ্ট-ভিত্তিক ACCESS CONTROL আছে ========= -->
+<script>
+  // ----- কোডে ইউজারদের অ্যাক্সেস কন্ট্রোল করার জন্য একটি পাসওয়ার্ড/কী দরকার -----
+
+  // যেসব KEY দিলে অ্যাপ খুলবে, চাইলে আপনার ইচ্ছামতো নির্ধারণ করুন
+  // *** এই অ্যারে'র মান পাল্টালে নতুন KEY লাগবে: ["FUCKYOU"]-এর জায়গায় অন্যকিছু দিন ***
+  const valid_keys = ["FUCKYOU"];
+
+  // ইউজার unlock করেছে কিনা চেকে রাখার জন্য
+  let unlocked = false;
+
+  // form submit হলে KEY মিলিয়ে চেক করবে
+  function handleAccessKey(event) {
+    event.preventDefault();
+    const value = document.getElementById("accessInput").value.trim();
+    if (valid_keys.includes(value)) {
+      // সফল হলে লোকালস্টোরেজে সেট করুন (আসলে রিয়েল কুকি দিলে আরও ভালো হয়, এখানে বিজনেস ডেমো)
+      localStorage.setItem("crash_unlock","1");
+      unlocked = true;
+      showMainApp();
+    } else {
+      // ভুল হলে নতুন error message দেখানো হবে
+      document.getElementById("accessError").textContent = "ভুল কী দিয়েছেন। আবার লিখুন।";
+      document.getElementById("accessInput").classList.add("shake");
+      setTimeout(()=>{document.getElementById("accessInput").classList.remove("shake");},400);
+    }
+  }
+
+  // অ্যাপ লোড হলে যদি আগে unlock থাকে যেন পুনরায় কিছু না চায়
+  function checkAccess() {
+    if(localStorage.getItem("crash_unlock") === "1"){
+      unlocked = true;
+      showMainApp();
+    }
+  }
+</script>
+
+<!-- অ্যাক্সেস মডাল, যদি এখনো আনলক না হয় -->
+<div id="accessModal" class="access-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <!-- এখানে ইমেজটি শুধু ইউজারকে প্রিমিয়াম অ্যাক্সেস বোঝাতে, alt ট্যাগও আছে -->
+      <img src="https://i.postimg.cc/NjTNZxTT/Picsart-25-07-26-04-54-41-389.png" alt="প্রিমিয়াম অ্যাক্সেসের জন্য গোল্ডেন রকেট লোগো, আধুনিক ডিজাইন, কালো ব্যাকগ্রাউন্ড" 
+        onerror="this.src='https://i.postimg.cc/NjTNZxTT/Picsart-25-07-26-04-54-41-389.png';" />
+      <h2>Premium Access</h2>
+      <p>Unlock করার জন্য সঠিক Access Key দিন</p>
+    </div>
+    <form id="accessForm" method="POST">
+      <!-- ইউজার KEY ইনপুট দিবে -->
+      <input 
+        type="password" 
+        id="accessInput" 
+        name="access_key"
+        class="access-input" 
+        placeholder="Enter Access Key" 
+        required
+        autofocus
+      />
+      <button type="submit" class="btn w-full">UNLOCK TOOL</button>
+      <div id="accessError" class="error-message"></div>
+    </form>
+    <div class="social-buttons">
+      <!-- এখানে টেলিগ্রাম এবং হোয়াটসঅ্যাপের লিঙ্ক আছে -->
+      <a href="https://t.me/yourchannel" target="_blank" class="social-btn telegram-btn">
+        <span>Telegram</span>
+      </a>
+      <a href="https://wa.me/yournumber" target="_blank" class="social-btn whatsapp-btn">
+        <span>WhatsApp</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- মেইন অ্যাপ, আনলক না হলে এটা দেখাবে না -->
+<div id="mainApp" class="main-app hidden">
+  <header>
+    <!-- হেডারে লোগো -->
+    <img src="https://i.postimg.cc/NjTNZxTT/Picsart-25-07-26-04-54-41-389.png" 
+      alt="Rocket premium logo, সোনালী রঙ, আধুনিক ডিজাইন, অন্ধকার পটভূমির উপর" 
+      onerror="this.src='https://i.postimg.cc/NjTNZxTT/Picsart-25-07-26-04-54-41-389.png';" />
+    <h1>Premium Predictor 🇨🇦 </h1>
+  </header>
+  <!-- লাইভ প্রুফ বার -->
+  <div id="liveProof" class="live-proof-bar">
+    <div class="live-avatar">
+      <!-- বিকল্প ইমেজ, ব্যর্থ হলে ফালব্যাক -->
+      <img 
+        src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/cfb7d8de-ccab-4852-be4a-22c6715648b9.png"
+        alt="User avatar of a male person with dark hair, modern display, white background, round cropped"
+        onerror="this.style.display='none';"
+      />
+    </div>
+    <div class="live-dot"></div>
+    <div class="proof-content">
+      <div class="proof-animation" id="liveProofContent">
+        <!-- JS দিয়ে সরাসরি প্রুফ যোগ হবে -->
+      </div>
+    </div>
+  </div>
+  <div class="premium-alert">
+    <strong>PREMIUM ACCESS:</strong> You have <span id="signalsLeftText">5</span> signals remaining in this session
+  </div>
+  <div class="rocket-container">
+    <!-- এখানে ভিডিও mp4 লিংকটি কেবল কোডের মধ্যে বসান -->
+    <video 
+      id="rocketVideo"
+      class="rocket-image"
+      autoplay
+      loop
+      muted
+      playsinline
+      style="border-radius:8px;box-shadow: 0 8px 20px rgba(0,0,0,0.5);width:100%;"
+    >
+      <source id="rocketSource" src="https://cdn.pixabay.com/video/2021/08/22/86042-590762277_large.mp4" type="video/mp4">
+      আপনার ব্রাউজার ভিডিও ট্যাগ সাপোর্ট করেনা।
+    </video>
+  </div>
+  <div class="multiplier-container">
+    <div class="multiplier-ring">
+      <div class="multiplier" id="multiplier">1.00x</div>
+    </div>
+    <div class="signal-status" id="signalStatus">Ready for next signal</div>
+  </div>
+  <div class="btn-container">
+    <button class="btn" id="startBtn">Generate Signal</button>
+    <button class="btn btn-secondary" id="resetBtn">Reset Session</button>
+  </div>
+  <div class="history-container">
+    <div class="history-title">
+      <span>Recent Signals</span>
+      <span class="signal-counter" id="signalCounter">5 left</span>
+    </div>
+    <div class="history-items" id="historyItems"></div>
+  </div>
+</div>
+<!-- লাইভ সিগনাল এর জন্য অডিও -->
+<audio id="beepSound" src="https://cdn.pixabay.com/audio/2022/07/26/audio_124bfae3b6.mp3"></audio>
+<!-- এখানে কোনো ভিডিও-ইনপুটের JS কোড প্রয়োজন নেই, কেবল ভিডিও tag থাকবে -->
+
+
+
+<script>
+  // =========================================================================
+  //                       বাংলা ব্যাখ্যা সহ জাভাস্ক্রিপ্ট
+  // =========================================================================
+
+  // ইউজার unlock করলে মেইন অ্যাপ দেখাও, মডাল লুকাও
+  function showMainApp() {
+    document.getElementById("mainApp").classList.remove("hidden");
+    document.getElementById("accessModal").style.display = "none";
+  }
+
+  // মডাল ফর্ম সাবমিট ইভেন্ট তৈরী
+  document.getElementById("accessForm").onsubmit = handleAccessKey;
+
+  // পেজ লোডে চেক করো— আগে থেকেই unlock থাকলে আবার কী চাইবে না
+  window.onload = checkAccess;
+
+  // ============= Signals, Random Proof, History Management ==============
+  // JS অ্যারে—যা থেকে সিগনাল জেনারেট হবে
+  const customSignals = [
+    "100.25x", "1.50x", "1.75x", "2.00x", "2.50x", "3.00x", "4.00x", "5.00x", "7.00x", "10.00x"
+  ];
+  let currentSignalIndex = 0; // পরবর্তী সিগনালের ইনডেক্স ট্র্যাক করে
+  let history = [];
+  let signalsLeft = 5;  // প্রতি সেশনে কয়টি সিগনাল পাওয়া যাবে, পাল্টাতে signalsLeft-এর মান দিন
+  let sessionActive = true;
+
+  // UI থেকে DOM রেফারেন্স
+  const signalsLeftText = document.getElementById("signalsLeftText");
+  const multiplierEl = document.getElementById("multiplier");
+  const signalStatusEl = document.getElementById("signalStatus");
+  const startBtn = document.getElementById("startBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const historyItemsEl = document.getElementById("historyItems");
+  // const rocketImage = document.getElementById("rocketImage"); // বাদ দিয়েছি কারণ rocketImage আর নেই
+  const signalCounterEl = document.getElementById("signalCounter");
+  const beepSound = document.getElementById('beepSound');
+
+  // লাইভ প্রুফ বারে ইউজার/সিগনাল/সময় ইত্যাদি (ইচ্ছামত পাল্টাতে পারেন)
+  const userProofs = [
+    { user: "সুমন রহমান", signal: "2.00x", ago: "1 min ago", avatar: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/4c4415a9-8d19-4903-9f1e-2358565f9176.png", imgalt: "Bangladeshi male happy young person profile avatar minimal style" },
+    { user: "Mahin", signal: "100.25x", ago: "just now", avatar: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/dc6bef5e-3e4d-406f-b45c-da4263e3aef2.png", imgalt: "Stylish teen male, gold background, smile, profile photo" },
+    { user: "Ravindra", signal: "3.00x", ago: "2 min ago", avatar: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/f3228bb9-74c8-43d4-bddb-8ffc11da77fe.png", imgalt: "Happy Indian user profile avatar celebrating with gold background" },
+    { user: "Ayesha", signal: "5.00x", ago: "4 min ago", avatar: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c133f5ba-b4d3-4f2b-8c8b-9d51ce529c60.png", imgalt: "Young woman, South Asian, excited for winning, smiling avatar" },
+    { user: "Rakib", signal: "7.00x", ago: "7 min ago", avatar: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/22a6c896-b430-4f8c-8881-fab2ad4382eb.png", imgalt: "Bangladeshi male user, delighted expression, modern design" },
+    { user: "Shuvo", signal: "1.75x", ago: "12 min ago", avatar: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0dac22e8-fb16-4730-8e7f-5beb19f1548d.png", imgalt: "Bangladeshi male user, happy for signal, cartoon style" }
+  ];
+
+  // লাইভ প্রুফ-এর কনটেন্ট ডায়নামিক
+  function randomProofContent() {
+    const p = userProofs[Math.floor(Math.random()*userProofs.length)];
+    return `
+      <span class="proof-user">${p.user}</span>
+      <span>got signal</span>
+      <span class="proof-signal">${p.signal}</span>
+      <span class="proof-time">${p.ago}</span>
+    `;
+  }
+  function updateLiveProofBar() {
+    const liveProofContent = document.getElementById('liveProofContent');
+    liveProofContent.innerHTML = randomProofContent();
+    // প্রুফ বারে ইউজার avatar দেখানো
+    const liveAvatar = document.querySelector('.live-avatar img');
+    const proof = userProofs[Math.floor(Math.random()*userProofs.length)];
+    liveAvatar.src = proof.avatar;
+    liveAvatar.alt = proof.imgalt;
+  }
+  // লাইভ প্রুফ বার এনিমেশন/কনটেন্ট বদলায় প্রতি ৭-৯ সেকেন্ডে
+  function proofSlider() {
+    updateLiveProofBar();
+    setTimeout(proofSlider, 7000 + Math.random()*2000);
+  }
+  proofSlider();
+
+  // সিগনাল ব্যাকরণিক আপডেট
+  updateSignalCounter();
+  multiplierEl.textContent = "1.00x";
+
+  // পরবর্তী সিগনাল পাবার ফাংশন
+  function getNextSignal() {
+    const signal = customSignals[currentSignalIndex];
+    currentSignalIndex = (currentSignalIndex + 1) % customSignals.length; // সার্কুলার
+    return signal;
+  }
+
+  // জেনারেট বাটন প্রেসে সিগনাল বানাবে
+  function generateSignal() {
+    if (!sessionActive || signalsLeft <= 0) {
+      signalStatusEl.textContent = "Session expired. Please reset.";
+      return;
+    }
+    startBtn.disabled = true;
+    signalStatusEl.textContent = "Analyzing market...";
+    multiplierEl.textContent = "--";
+    // // rocketImage.classList.remove("crash-animation"); // কোনো ইমেজ নেই, তাই এটা বাদ
+
+    let loadingInterval = setInterval(() => {
+      if (signalStatusEl.textContent.endsWith("...")) {
+        signalStatusEl.textContent = signalStatusEl.textContent.slice(0, -3);
+      } else {
+        signalStatusEl.textContent += ".";
+      }
+    }, 300);
+
+    const delay = Math.floor(Math.random() * 1400) + 1700;
+    setTimeout(() => {
+      clearInterval(loadingInterval);
+      const signal = getNextSignal();
+
+      // লাইভ প্রুফ বার-এ "You" ইউজার দেখাও
+      const liveProofContent = document.getElementById('liveProofContent');
+      liveProofContent.innerHTML = `
+        <span class="proof-user">You</span>
+        <span>got signal</span>
+        <span class="proof-signal">${signal}</span>
+        <span class="proof-time">just now</span>
+      `;
+      const liveAvatar = document.querySelector('.live-avatar img');
+      liveAvatar.src = "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/38b181fa-a3ec-4e3f-ae6e-ae538a521e3a.png";
+      liveAvatar.alt = "User avatar for verified premium signal (generic)";
+
+      beepSound.currentTime = 0;
+      beepSound.play();
+
+      const multiplier = parseFloat(signal);
+      history.unshift(signal);
+      if (history.length > 10) history.pop();
+      updateHistory();
+
+      signalsLeft--;
+      updateSignalCounter();
+
+      signalStatusEl.textContent = signalsLeft > 0 ? "CONFIRMED SIGNAL ✅" : "Last CONFIRMED SIGNAL ✅";
+      multiplierEl.textContent = signal;
+
+      // if (multiplier >= 5 || Math.random() > 0.7) {
+      //   rocketImage.classList.add("crash-animation");
+      // }
+      if (signalsLeft > 0) {
+        startBtn.disabled = false;
+      } else {
+        sessionActive = false;
+        startBtn.textContent = "Session Expired";
+        startBtn.classList.add("btn-danger");
+        startBtn.classList.remove("btn");
+      }
+    }, delay);
+  }
+
+  // সেশন রিসেট ফাংশন
+  function resetSession() {
+    sessionActive = true;
+    signalsLeft = 5;
+    history = [];
+    updateHistory();
+    updateSignalCounter();
+    multiplierEl.textContent = "1.00x";
+    signalStatusEl.textContent = "Ready for next signal";
+    rocketImage.classList.remove("crash-animation");
+    startBtn.disabled = false;
+    startBtn.textContent = "Generate Signal";
+    startBtn.classList.remove("btn-danger");
+    startBtn.classList.add("btn");
+  }
+
+  // সিগনাল কপি করার ব্যবস্থা
+  function copySignal(signal) {
+    navigator.clipboard.writeText(signal);
+    signalStatusEl.textContent = `Copied: ${signal}`;
+    setTimeout(()=>{signalStatusEl.textContent = "Ready for next signal";}, 1100);
+  }
+  // হিস্ট্রিতে নতুন সিগনাল যুক্ত করেন
+  function updateHistory() {
+    historyItemsEl.innerHTML = history.map(signal =>
+      `<div class="history-item">
+        <span>${signal}</span>
+        <button class="copy-btn" title="Copy signal" onclick="copySignal('${signal}')">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor">
+            <rect x="4" y="4" width="12" height="12" rx="2" stroke="none"/>
+          </svg>
+        </button>
+      </div>`
+    ).join("");
+  }
+  // history কপির জন্য গ্লোবাল করে দিচ্ছি
+  window.copySignal = copySignal;
+
+  // সিগনাল কাউন্টার আপডেট
+  function updateSignalCounter() {
+    signalCounterEl.textContent = `${signalsLeft} left`;
+    signalsLeftText.textContent = signalsLeft;
+    if (signalsLeft < 2) {
+      signalCounterEl.style.color = "var(--danger)";
+      signalCounterEl.style.background = "rgba(255, 56, 96, 0.2)";
+    } else {
+      signalCounterEl.style.color = "var(--secondary)";
+      signalCounterEl.style.background = "rgba(106, 90, 205, 0.2)";
+    }
+  }
+  // বাটন ইভেন্ট
+  startBtn.addEventListener("click", generateSignal);
+  resetBtn.addEventListener("click", resetSession);
+</script>
+
+</body>
+</html>
+
